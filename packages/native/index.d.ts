@@ -100,6 +100,18 @@ export declare class GpuixRenderer {
    * with `show: false` or `focus: false` is revealed later.
    */
   activateWindow(): void
+  /** Tray item frame `[x, y, w, h]` in top-left screen coordinates; empty when unavailable. macOS only. */
+  trayFrame(): Array<number>
+  /** Move the window so its top-left corner is at (x, y) in screen coordinates. macOS only. */
+  setWindowOrigin(x: number, y: number): void
+  /** Order the window out without closing it; `activateWindow()` brings it back. macOS only. */
+  hideWindow(): void
+  isWindowVisible(): boolean
+  isWindowKey(): boolean
+  /** Float above other windows and join all spaces (popover level). macOS only. */
+  setWindowFloating(floating: boolean): void
+  /** Run as a menu-bar agent: no Dock icon. macOS only. */
+  setAccessoryApp(accessory: boolean): void
   /** Minimize the native window. */
   minimizeWindow(): void
   /** Run the native zoom or maximize operation. */

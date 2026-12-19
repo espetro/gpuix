@@ -13,6 +13,8 @@ use napi_derive::napi;
 
 mod accessibility;
 #[cfg(target_os = "macos")]
+mod window_glue;
+#[cfg(target_os = "macos")]
 mod app_menu;
 mod automation;
 mod clipboard;

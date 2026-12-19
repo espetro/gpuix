@@ -1897,6 +1897,82 @@ impl GpuixRenderer {
         Err(Error::from_reason("Unsupported operating system"))
     }
 
+    /// Frame of the tray item as `[x, y, width, height]` in top-left screen
+    /// coordinates. Empty when there is no tray item or on platforms without
+    /// the glue. Voce uses it to anchor its popover under the status item.
+    #[napi]
+    pub fn tray_frame(&self) -> Result<Vec<f64>> {
+        #[cfg(target_os = "macos")]
+        return update_window(|_v, _w, _cx| crate::window_glue::status_item_frame());
+        #[cfg(not(target_os = "macos"))]
+        Ok(vec![])
+    }
+
+    /// Move the window so its top-left corner is at `(x, y)` in screen
+    /// coordinates (macOS only; a no-op elsewhere).
+    #[napi]
+    pub fn set_window_origin(&self, x: f64, y: f64) -> Result<()> {
+        #[cfg(target_os = "macos")]
+        return update_window(move |_v, _w, _cx| crate::window_glue::set_window_origin(x, y));
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = (x, y);
+            Ok(())
+        }
+    }
+
+    /// Order the window out without closing it. `activateWindow()` brings it back.
+    #[napi]
+    pub fn hide_window(&self) -> Result<()> {
+        #[cfg(target_os = "macos")]
+        return update_window(|_v, _w, _cx| crate::window_glue::hide_window());
+        #[cfg(not(target_os = "macos"))]
+        Ok(())
+    }
+
+    /// Whether the window is on screen (macOS only; `true` elsewhere).
+    #[napi]
+    pub fn is_window_visible(&self) -> Result<bool> {
+        #[cfg(target_os = "macos")]
+        return update_window(|_v, _w, _cx| crate::window_glue::is_window_visible());
+        #[cfg(not(target_os = "macos"))]
+        Ok(true)
+    }
+
+    /// Whether the window is the key window (macOS only; `true` elsewhere).
+    /// A popover polls this to dismiss itself when focus moves away.
+    #[napi]
+    pub fn is_window_key(&self) -> Result<bool> {
+        #[cfg(target_os = "macos")]
+        return update_window(|_v, _w, _cx| crate::window_glue::is_window_key());
+        #[cfg(not(target_os = "macos"))]
+        Ok(true)
+    }
+
+    /// Float the window above other windows and across spaces (popover level).
+    #[napi]
+    pub fn set_window_floating(&self, floating: bool) -> Result<()> {
+        #[cfg(target_os = "macos")]
+        return update_window(move |_v, _w, _cx| crate::window_glue::set_window_floating(floating));
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = floating;
+            Ok(())
+        }
+    }
+
+    /// Run as a menu-bar agent: no Dock icon, no app menu (macOS only).
+    #[napi]
+    pub fn set_accessory_app(&self, accessory: bool) -> Result<()> {
+        #[cfg(target_os = "macos")]
+        return update_window(move |_v, _w, _cx| crate::window_glue::set_accessory_app(accessory));
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = accessory;
+            Ok(())
+        }
+    }
+
     /// Bring the window forward and give it focus. This is how a window opened
     /// with `show: false` or `focus: false` is revealed later.
     #[napi]

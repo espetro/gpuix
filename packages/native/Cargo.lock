@@ -2643,6 +2643,7 @@ dependencies = [
  "napi",
  "napi-build",
  "napi-derive",
+ "objc",
  "parking_lot",
  "percent-encoding",
  "pulldown-cmark",
