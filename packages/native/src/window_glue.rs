@@ -160,3 +160,48 @@ pub fn set_accessory_app(accessory: bool) {
         let _ = (ok, NO);
     }
 }
+
+/// Fire the status item button's action, as a physical click would. Returns
+/// whether a button was found. Used by automation, which cannot post real
+/// mouse events without the Accessibility permission.
+pub fn perform_tray_click() -> bool {
+    unsafe fn find_button(view: *mut Object, depth: u32) -> Option<*mut Object> {
+        if view.is_null() || depth > 4 {
+            return None;
+        }
+        if ns_class_name(view).contains("StatusBarButton") {
+            return Some(view);
+        }
+        let subs: *mut Object = msg_send![view, subviews];
+        let count: usize = msg_send![subs, count];
+        for i in 0..count {
+            let sv: *mut Object = msg_send![subs, objectAtIndex: i];
+            if let Some(b) = find_button(sv, depth + 1) {
+                return Some(b);
+            }
+        }
+        None
+    }
+    unsafe {
+        for w in app_windows() {
+            if ns_class_name(w).contains("StatusBarWindow") {
+                let cv: *mut Object = msg_send![w, contentView];
+                if let Some(b) = find_button(cv, 0) {
+                    let nil: *mut Object = std::ptr::null_mut();
+                    let _: () = msg_send![b, performClick: nil];
+                    return true;
+                }
+            }
+        }
+        false
+    }
+}
+
+/// Whether this app is the active application (macOS only).
+pub fn is_app_active() -> bool {
+    unsafe {
+        let app: *mut Object = msg_send![class!(NSApplication), sharedApplication];
+        let v: BOOL = msg_send![app, isActive];
+        v == YES
+    }
+}

@@ -102,6 +102,8 @@ export declare class GpuixRenderer {
   activateWindow(): void
   /** Tray item frame `[x, y, w, h]` in top-left screen coordinates; empty when unavailable. macOS only. */
   trayFrame(): Array<number>
+  performTrayClick(): boolean
+  isAppActive(): boolean
   /** Move the window so its top-left corner is at (x, y) in screen coordinates. macOS only. */
   setWindowOrigin(x: number, y: number): void
   /** Order the window out without closing it; `activateWindow()` brings it back. macOS only. */

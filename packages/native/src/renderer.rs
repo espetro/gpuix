@@ -1903,9 +1903,27 @@ impl GpuixRenderer {
     #[napi]
     pub fn tray_frame(&self) -> Result<Vec<f64>> {
         #[cfg(target_os = "macos")]
-        return update_window(|_v, _w, _cx| crate::window_glue::status_item_frame());
+        return Ok(crate::window_glue::status_item_frame());
         #[cfg(not(target_os = "macos"))]
         Ok(vec![])
+    }
+
+    /// Fire the status item button action as a click would (macOS only).
+    #[napi]
+    pub fn perform_tray_click(&self) -> Result<bool> {
+        #[cfg(target_os = "macos")]
+        return Ok(crate::window_glue::perform_tray_click());
+        #[cfg(not(target_os = "macos"))]
+        Ok(false)
+    }
+
+    /// Whether the app is the active application (macOS only; `true` elsewhere).
+    #[napi]
+    pub fn is_app_active(&self) -> Result<bool> {
+        #[cfg(target_os = "macos")]
+        return Ok(crate::window_glue::is_app_active());
+        #[cfg(not(target_os = "macos"))]
+        Ok(true)
     }
 
     /// Move the window so its top-left corner is at `(x, y)` in screen
@@ -1913,7 +1931,7 @@ impl GpuixRenderer {
     #[napi]
     pub fn set_window_origin(&self, x: f64, y: f64) -> Result<()> {
         #[cfg(target_os = "macos")]
-        return update_window(move |_v, _w, _cx| crate::window_glue::set_window_origin(x, y));
+        return Ok(crate::window_glue::set_window_origin(x, y));
         #[cfg(not(target_os = "macos"))]
         {
             let _ = (x, y);
@@ -1925,7 +1943,7 @@ impl GpuixRenderer {
     #[napi]
     pub fn hide_window(&self) -> Result<()> {
         #[cfg(target_os = "macos")]
-        return update_window(|_v, _w, _cx| crate::window_glue::hide_window());
+        return Ok(crate::window_glue::hide_window());
         #[cfg(not(target_os = "macos"))]
         Ok(())
     }
@@ -1934,7 +1952,7 @@ impl GpuixRenderer {
     #[napi]
     pub fn is_window_visible(&self) -> Result<bool> {
         #[cfg(target_os = "macos")]
-        return update_window(|_v, _w, _cx| crate::window_glue::is_window_visible());
+        return Ok(crate::window_glue::is_window_visible());
         #[cfg(not(target_os = "macos"))]
         Ok(true)
     }
@@ -1944,7 +1962,7 @@ impl GpuixRenderer {
     #[napi]
     pub fn is_window_key(&self) -> Result<bool> {
         #[cfg(target_os = "macos")]
-        return update_window(|_v, _w, _cx| crate::window_glue::is_window_key());
+        return Ok(crate::window_glue::is_window_key());
         #[cfg(not(target_os = "macos"))]
         Ok(true)
     }
@@ -1953,7 +1971,7 @@ impl GpuixRenderer {
     #[napi]
     pub fn set_window_floating(&self, floating: bool) -> Result<()> {
         #[cfg(target_os = "macos")]
-        return update_window(move |_v, _w, _cx| crate::window_glue::set_window_floating(floating));
+        return Ok(crate::window_glue::set_window_floating(floating));
         #[cfg(not(target_os = "macos"))]
         {
             let _ = floating;
@@ -1965,7 +1983,7 @@ impl GpuixRenderer {
     #[napi]
     pub fn set_accessory_app(&self, accessory: bool) -> Result<()> {
         #[cfg(target_os = "macos")]
-        return update_window(move |_v, _w, _cx| crate::window_glue::set_accessory_app(accessory));
+        return Ok(crate::window_glue::set_accessory_app(accessory));
         #[cfg(not(target_os = "macos"))]
         {
             let _ = accessory;
